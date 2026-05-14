@@ -1,0 +1,162 @@
+/* Atlassian-inspired dark theme. */
+:root {
+  --bg: #0d1117;
+  --bg-soft: #161b22;
+  --bg-soft-2: #1c232b;
+  --border: #30363d;
+  --fg: #e6edf3;
+  --fg-muted: #8b949e;
+  --accent: #4493f8;
+  --accent-soft: rgba(68, 147, 248, 0.12);
+  --danger: #f85149;
+  --warn: #d29922;
+  --ok: #2ea043;
+  --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  --radius: 6px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+input, select, textarea, button {
+  font: inherit;
+  color: var(--fg);
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.5rem 0.75rem;
+}
+input:focus, select:focus, textarea:focus, button:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+button { cursor: pointer; background: var(--accent); border-color: var(--accent); color: white; }
+button.secondary { background: var(--bg-soft); color: var(--fg); border-color: var(--border); }
+button.danger { background: var(--danger); border-color: var(--danger); }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Login layout */
+body.login { display: grid; place-items: center; min-height: 100vh; }
+.login-card {
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 2rem;
+  width: min(420px, 90vw);
+  box-shadow: var(--shadow);
+}
+.login-banner { width: 80px; height: 80px; object-fit: contain; display: block; margin: 0 auto 1rem; }
+.login-card h1 { text-align: center; margin: 0 0 1rem; font-size: 1.25rem; }
+.login-card form { display: flex; flex-direction: column; gap: 0.75rem; }
+.login-card label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.875rem; }
+.error { color: var(--danger); min-height: 1rem; font-size: 0.875rem; margin: 0; }
+.muted { color: var(--fg-muted); font-size: 0.85rem; }
+
+/* App layout */
+body.app { display: flex; flex-direction: column; height: 100vh; }
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.5rem 1rem;
+  background: var(--bg-soft);
+  border-bottom: 1px solid var(--border);
+}
+.brand { display: flex; align-items: center; gap: 0.5rem; color: var(--fg); font-weight: 600; }
+.brand img { width: 28px; height: 28px; }
+.primary-nav { display: flex; gap: 0.25rem; flex: 1; }
+.primary-nav a { padding: 0.4rem 0.75rem; border-radius: var(--radius); color: var(--fg-muted); }
+.primary-nav a.active, .primary-nav a:hover { background: var(--accent-soft); color: var(--fg); text-decoration: none; }
+.user-chip { display: flex; gap: 0.5rem; align-items: center; font-size: 0.85rem; color: var(--fg-muted); }
+.user-chip button { padding: 0.3rem 0.6rem; }
+
+.app-body { display: flex; flex: 1; min-height: 0; }
+.sidebar {
+  width: 220px;
+  border-right: 1px solid var(--border);
+  background: var(--bg-soft);
+  padding: 1rem 0.5rem;
+  overflow: auto;
+}
+.sidebar a {
+  display: block;
+  padding: 0.4rem 0.75rem;
+  color: var(--fg);
+  border-radius: var(--radius);
+}
+.sidebar a.active, .sidebar a:hover { background: var(--accent-soft); text-decoration: none; }
+
+.view { flex: 1; padding: 1.5rem; overflow: auto; }
+.view h1 { margin-top: 0; font-size: 1.5rem; }
+.view h2 { font-size: 1.1rem; margin-top: 1.5rem; }
+
+/* Card */
+.card {
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.75rem; }
+.metric { font-size: 2rem; font-weight: 600; }
+.metric-label { color: var(--fg-muted); font-size: 0.85rem; }
+
+/* Table */
+table.data { width: 100%; border-collapse: collapse; }
+table.data th, table.data td {
+  text-align: left;
+  padding: 0.5rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+table.data thead th { color: var(--fg-muted); font-weight: 500; }
+table.data tr:hover { background: var(--bg-soft-2); }
+
+/* Toolbar */
+.toolbar { display: flex; gap: 0.5rem; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; }
+.toolbar .search { flex: 1; min-width: 240px; }
+
+/* Modal */
+.modal-backdrop {
+  position: fixed; inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: grid; place-items: center;
+  z-index: 50;
+}
+.modal {
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  width: min(560px, 92vw);
+  max-height: 92vh;
+  overflow: auto;
+  box-shadow: var(--shadow);
+}
+.modal h2 { margin-top: 0; }
+.modal .row { display: flex; flex-direction: column; gap: 0.25rem; margin-bottom: 0.75rem; }
+.modal label { font-size: 0.85rem; color: var(--fg-muted); }
+.modal-actions { display: flex; gap: 0.5rem; justify-content: flex-end; margin-top: 1rem; }
+
+/* Toast */
+.toast-host { position: fixed; bottom: 1rem; right: 1rem; display: flex; flex-direction: column; gap: 0.5rem; z-index: 60; }
+.toast {
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  padding: 0.6rem 0.9rem;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  font-size: 0.875rem;
+}
+.toast.error { border-left-color: var(--danger); }
+.toast.ok { border-left-color: var(--ok); }
+
+/* Status pill */
+.pill { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 999px; font-size: 0.75rem; background: var(--bg-soft-2); color: var(--fg-muted); }
+.pill.draft { background: rgba(139, 148, 158, 0.15); color: var(--fg-muted); }
+.pill.review { background: rgba(210, 153, 34, 0.18); color: var(--warn); }
+.pill.approved, .pill.implemented, .pill.closed { background: rgba(46, 160, 67, 0.18); color: var(--ok); }
+.pill.retired { background: rgba(248, 81, 73, 0.15); color: var(--danger); }
+.pill.open, .pill.in-progress { background: rgba(68, 147, 248, 0.18); color: var(--accent); }

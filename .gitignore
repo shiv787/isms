@@ -1,0 +1,15 @@
+node_modules/
+data/
+!data/frameworks/
+!data/.gitkeep
+*.log
+.env
+.env.local
+.DS_Store
+coverage/
+dist/
+build/
+*.sqlite
+*.sqlite-journal
+.idea/
+.vscode/

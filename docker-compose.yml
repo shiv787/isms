@@ -1,0 +1,15 @@
+services:
+  isms:
+    build: .
+    image: isms-builder:1.35.0
+    container_name: isms-builder
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env.docker
+    volumes:
+      - isms-data:/data
+
+volumes:
+  isms-data:

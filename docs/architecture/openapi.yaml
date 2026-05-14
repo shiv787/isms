@@ -1,0 +1,239 @@
+openapi: 3.0.3
+info:
+  title: ISMS Builder
+  version: 1.35.0
+  description: |
+    Self-hosted Information Security Management System. All non-public endpoints
+    require the `isms_session` JWT cookie set by `POST /login`.
+  license:
+    name: AGPL-3.0
+servers:
+  - url: http://localhost:3000
+
+security:
+  - SessionCookie: []
+
+components:
+  securitySchemes:
+    SessionCookie:
+      type: apiKey
+      in: cookie
+      name: isms_session
+  schemas:
+    Error:
+      type: object
+      properties: { error: { type: string }, message: { type: string } }
+    Template:
+      type: object
+      properties:
+        id: { type: string }
+        type: { type: string, enum: [policy, procedure, release, incident, soa, standard] }
+        title: { type: string }
+        body: { type: string }
+        status: { type: string }
+        version: { type: integer }
+        owner: { type: string }
+        entity: { type: string }
+        parent: { type: string, nullable: true }
+        tags: { type: array, items: { type: string } }
+    Risk:
+      type: object
+      properties:
+        id: { type: string }
+        title: { type: string }
+        owner: { type: string }
+        category: { type: string }
+        status: { type: string }
+        entity: { type: string }
+        impact: { type: string }
+        likelihood: { type: string }
+        score: { type: integer }
+        nextReviewAt: { type: string, format: date-time, nullable: true }
+        treatments:
+          type: array
+          items:
+            type: object
+            properties:
+              tpId: { type: string }
+              action: { type: string }
+              owner: { type: string }
+              status: { type: string }
+    SoaControl:
+      type: object
+      properties:
+        id: { type: string }
+        framework: { type: string }
+        ref: { type: string }
+        title: { type: string }
+        description: { type: string }
+        applicable: { type: boolean }
+        status: { type: string, enum: [planned, in-progress, implemented, not-applicable] }
+        owner: { type: string }
+
+paths:
+  /login:
+    post:
+      security: []
+      summary: Sign in
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email: { type: string }
+                password: { type: string }
+                totp: { type: string }
+      responses:
+        '200':
+          description: OK or "totp required" challenge
+        '401':
+          description: Invalid credentials
+  /whoami:
+    get:
+      summary: Current user
+      responses: { '200': { description: OK }, '401': { description: Unauthorized } }
+  /logout:
+    get: { summary: Sign out, responses: { '200': { description: OK } } }
+  /me/password:
+    put: { summary: Change own password, responses: { '200': { description: OK } } }
+  /2fa/setup:
+    get: { summary: Begin 2FA enrolment, responses: { '200': { description: QR + secret } } }
+  /2fa/verify:
+    post: { summary: Confirm enrolment, responses: { '200': { description: OK } } }
+  /2fa:
+    delete: { summary: Disable 2FA, responses: { '200': { description: OK } } }
+
+  /dashboard:
+    get: { summary: Aggregate counts, responses: { '200': { description: OK } } }
+
+  /templates:
+    get: { summary: List templates, responses: { '200': { description: OK } } }
+  /templates/tree:
+    get: { summary: Hierarchical view, responses: { '200': { description: OK } } }
+  /template:
+    post: { summary: Create template, responses: { '200': { description: OK } } }
+  /template/{type}/{id}:
+    parameters:
+      - { name: type, in: path, required: true, schema: { type: string } }
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get: { summary: Get template, responses: { '200': { description: OK } } }
+    put: { summary: Update template, responses: { '200': { description: OK } } }
+    delete: { summary: Soft-delete template, responses: { '200': { description: OK } } }
+
+  /soa:
+    get: { summary: List SoA controls, responses: { '200': { description: OK } } }
+  /soa/summary:
+    get: { summary: Coverage per framework, responses: { '200': { description: OK } } }
+  /soa/export:
+    get: { summary: CSV export, responses: { '200': { description: text/csv } } }
+  /soa/{id}:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+    put: { summary: Update control, responses: { '200': { description: OK } } }
+
+  /risks:
+    get: { summary: List risks, responses: { '200': { description: OK } } }
+    post: { summary: Create risk, responses: { '200': { description: OK } } }
+  /risks/summary:
+    get: { summary: Risk metrics, responses: { '200': { description: OK } } }
+  /risks/{id}:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+    get: { responses: { '200': { description: OK } } }
+    put: { responses: { '200': { description: OK } } }
+    delete: { responses: { '200': { description: OK } } }
+  /risks/{id}/treatments:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+    post: { responses: { '200': { description: OK } } }
+
+  /goals: { get: { responses: { '200': { description: OK } } }, post: { responses: { '200': { description: OK } } } }
+  /assets: { get: { responses: { '200': { description: OK } } }, post: { responses: { '200': { description: OK } } } }
+  /suppliers: { get: { responses: { '200': { description: OK } } }, post: { responses: { '200': { description: OK } } } }
+  /training: { get: { responses: { '200': { description: OK } } }, post: { responses: { '200': { description: OK } } } }
+
+  /governance/summary: { get: { responses: { '200': { description: OK } } } }
+  /reviews: { get: { responses: { '200': { description: OK } } }, post: { responses: { '200': { description: OK } } } }
+  /actions: { get: { responses: { '200': { description: OK } } }, post: { responses: { '200': { description: OK } } } }
+  /meetings: { get: { responses: { '200': { description: OK } } }, post: { responses: { '200': { description: OK } } } }
+
+  /bcm/summary: { get: { responses: { '200': { description: OK } } } }
+  /bcm/bia: { get: { responses: { '200': { description: OK } } }, post: { responses: { '200': { description: OK } } } }
+  /bcm/plans: { get: { responses: { '200': { description: OK } } }, post: { responses: { '200': { description: OK } } } }
+  /bcm/exercises: { get: { responses: { '200': { description: OK } } }, post: { responses: { '200': { description: OK } } } }
+
+  /gdpr/dashboard: { get: { responses: { '200': { description: OK } } } }
+  /gdpr/vvt: { get: { responses: { '200': { description: OK } } }, post: { responses: { '200': { description: OK } } } }
+  /gdpr/vvt/export: { get: { responses: { '200': { description: text/csv } } } }
+  /gdpr/av: { get: { responses: { '200': { description: OK } } }, post: { responses: { '200': { description: OK } } } }
+  /gdpr/dsfa: { get: { responses: { '200': { description: OK } } }, post: { responses: { '200': { description: OK } } } }
+  /gdpr/incidents: { get: { responses: { '200': { description: OK } } }, post: { responses: { '200': { description: OK } } } }
+  /gdpr/dsar: { get: { responses: { '200': { description: OK } } }, post: { responses: { '200': { description: OK } } } }
+  /gdpr/toms: { get: { responses: { '200': { description: OK } } }, post: { responses: { '200': { description: OK } } } }
+  /gdpr/deletion-log: { get: { responses: { '200': { description: OK } } }, post: { responses: { '200': { description: OK } } } }
+  /gdpr/deletion-log/due: { get: { responses: { '200': { description: OK } } } }
+  /gdpr/deletion-log/upcoming: { get: { responses: { '200': { description: OK } } } }
+
+  /legal/summary: { get: { responses: { '200': { description: OK } } } }
+  /legal/contracts: { get: { responses: { '200': { description: OK } } }, post: { responses: { '200': { description: OK } } } }
+  /legal/contracts/expiring: { get: { responses: { '200': { description: OK } } } }
+  /legal/ndas: { get: { responses: { '200': { description: OK } } } }
+  /legal/policies: { get: { responses: { '200': { description: OK } } } }
+
+  /findings: { get: { responses: { '200': { description: OK } } }, post: { responses: { '200': { description: OK } } } }
+  /findings/summary: { get: { responses: { '200': { description: OK } } } }
+  /findings/{id}:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+    put: { responses: { '200': { description: OK } } }
+
+  /acknowledgements:
+    get: { responses: { '200': { description: OK } } }
+    post: { responses: { '200': { description: OK } } }
+  /ack/{campaignId}:
+    parameters: [{ name: campaignId, in: path, required: true, schema: { type: string } }]
+    get: { security: [], responses: { '200': { description: Public landing page payload } } }
+  /ack/{campaignId}/sign:
+    parameters: [{ name: campaignId, in: path, required: true, schema: { type: string } }]
+    post: { security: [], responses: { '200': { description: OK } } }
+
+  /calendar: { get: { responses: { '200': { description: OK } } } }
+  /reports/compliance: { get: { responses: { '200': { description: OK } } } }
+  /reports/framework: { get: { responses: { '200': { description: OK } } } }
+  /reports/gap: { get: { responses: { '200': { description: OK } } } }
+  /reports/templates: { get: { responses: { '200': { description: OK } } } }
+  /reports/audit: { get: { responses: { '200': { description: OK } } } }
+  /reports/matrix: { get: { responses: { '200': { description: OK } } } }
+  /reports/export/csv: { get: { responses: { '200': { description: text/csv } } } }
+
+  /guidance:
+    get: { responses: { '200': { description: OK } } }
+    post: { responses: { '200': { description: OK } } }
+
+  /entities:
+    get: { responses: { '200': { description: OK } } }
+    post: { responses: { '200': { description: OK } } }
+  /entities/tree:
+    get: { responses: { '200': { description: OK } } }
+
+  /admin/users:
+    get: { responses: { '200': { description: OK } } }
+    post: { responses: { '200': { description: OK } } }
+  /admin/audit-log:
+    get: { responses: { '200': { description: OK } } }
+    delete: { responses: { '200': { description: OK } } }
+  /admin/export:
+    get: { responses: { '200': { description: Full JSON export } } }
+  /admin/maintenance/cleanup:
+    post: { responses: { '200': { description: Trash autopurge } } }
+
+  /ai/search: { get: { responses: { '200': { description: OK } } } }
+  /ai/reindex: { post: { responses: { '200': { description: OK } } } }
+
+  /scan-import/xml: { post: { responses: { '200': { description: OK } } } }
+  /scan-import/pdf: { post: { responses: { '200': { description: OK } } } }
+
+  /public/entities:
+    get: { security: [], responses: { '200': { description: OK } } }
+  /public/incident:
+    post: { security: [], responses: { '200': { description: OK } } }
+
+  /trash: { get: { responses: { '200': { description: OK } } } }

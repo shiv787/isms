@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ISMS Builder</title>
+  <link rel="icon" href="/ui/favicon.ico" />
+  <link rel="stylesheet" href="/ui/style.css" />
+</head>
+<body class="app">
+  <header class="app-header">
+    <a class="brand" href="#/dashboard">
+      <img src="/ui/isms-builder-banner.png" alt="" />
+      <span data-i18n="app.title">ISMS Builder</span>
+    </a>
+    <nav id="primary-nav" class="primary-nav"></nav>
+    <div class="user-chip" id="user-chip"></div>
+  </header>
+  <div class="app-body">
+    <aside id="sidebar" class="sidebar"></aside>
+    <main id="view" class="view"></main>
+  </div>
+  <div id="toast-host" class="toast-host"></div>
+  <script src="/ui/qr2fa.js"></script>
+  <script src="/ui/app.js"></script>
+</body>
+</html>

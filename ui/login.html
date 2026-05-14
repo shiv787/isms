@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ISMS Builder — sign in</title>
+  <link rel="icon" href="/ui/favicon.ico" />
+  <link rel="stylesheet" href="/ui/style.css" />
+</head>
+<body class="login">
+  <main class="login-card">
+    <img src="/ui/isms-builder-banner.png" alt="ISMS Builder" class="login-banner" />
+    <h1 data-i18n="app.title">ISMS Builder</h1>
+    <form id="login-form">
+      <label>
+        <span data-i18n="app.email">Email</span>
+        <input type="email" name="email" required autocomplete="username" />
+      </label>
+      <label>
+        <span data-i18n="app.password">Password</span>
+        <input type="password" name="password" required autocomplete="current-password" />
+      </label>
+      <label id="totp-row" hidden>
+        <span data-i18n="app.totp">2FA code</span>
+        <input type="text" name="totp" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" />
+      </label>
+      <button type="submit" data-i18n="app.login">Sign in</button>
+      <p id="login-error" class="error" role="alert"></p>
+    </form>
+    <p class="muted">
+      <select id="lang">
+        <option value="en">English</option>
+        <option value="de">Deutsch</option>
+        <option value="fr">Français</option>
+        <option value="nl">Nederlands</option>
+      </select>
+    </p>
+  </main>
+  <script src="/ui/logincheck.js"></script>
+  <script src="/ui/login-submit.js"></script>
+</body>
+</html>
